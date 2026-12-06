@@ -4,6 +4,7 @@ import { useStore } from "./lib/store.js";
 import { earnedBadges, BADGES } from "./lib/engagement.js";
 import { discoveries } from "./lib/discovery.js";
 import { dateStr } from "./lib/model.js";
+import { usePlace } from "./lib/usePlace.js";
 import { PAPER, INK, MUTE, LINE, Confetti, Toast, cardStyle } from "./ui.jsx";
 import Today from "./screens/Today.jsx";
 import CheckIn from "./screens/CheckIn.jsx";
@@ -15,6 +16,7 @@ const TABS = [["today", "Today", Home], ["insights", "Insights", BarChart3], ["s
 
 export default function App() {
   const { days, config, status, edit, saveConfig, refresh } = useStore();
+  usePlace(status.loaded, days, edit);
   const [tab, setTab] = useState("today");
   const [checkIn, setCheckIn] = useState(null); // date being checked in, or null
   const [toast, setToast] = useState(null), [confetti, setConfetti] = useState(false);
@@ -51,7 +53,7 @@ export default function App() {
           <CheckIn date={checkIn} days={days} config={config} saveConfig={saveConfig} edit={edit} onDone={onDone} onClose={() => setCheckIn(null)} />
         ) : tab === "today" ? (
           <Today days={days} config={config} edit={edit} status={status} onCheckIn={setCheckIn} onRefresh={refresh} />
-        ) : tab === "insights" ? <Insights days={days} /> : <Setup config={config} saveConfig={saveConfig} status={status} onRefresh={refresh} />}
+        ) : tab === "insights" ? <Insights days={days} /> : <Setup config={config} saveConfig={saveConfig} status={status} onRefresh={refresh} days={days} />}
       </div>
 
       {!checkIn && (

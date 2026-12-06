@@ -2,11 +2,16 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { cardStyle, sectionLabel, btn, chipStyle, inputStyle, INK, MUTE, MOSS, AMBER, ROSE, LINE } from "../ui.jsx";
 import { SYMPTOM_GROUPS, MED_GROUPS } from "../lib/defaults.js";
+import { locationEnabled, setLocationEnabled } from "../lib/usePlace.js";
+import { dateStr } from "../lib/model.js";
+import { placeFor } from "../lib/place.js";
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const Card = ({ title, hint, children }) => <div style={cardStyle}><div style={sectionLabel}>{title}</div>{hint && <div style={{ fontSize: 12.5, color: MUTE, marginBottom: 10 }}>{hint}</div>}{children}</div>;
 
-export default function Setup({ config, saveConfig, status, onRefresh }) {
+export default function Setup({ config, saveConfig, status, onRefresh, days = {} }) {
+  const [locOn, setLocOn] = useState(locationEnabled());
+  const here = placeFor(days, dateStr());
   const [sym, setSym] = useState(""), [food, setFood] = useState(""), [habit, setHabit] = useState(""), [habitKind, setHabitKind] = useState("toggle");
   const [med, setMed] = useState({ name: "", dose: "", group: "morning" });
   const upd = (patch) => saveConfig({ ...config, ...patch });
@@ -68,6 +73,14 @@ export default function Setup({ config, saveConfig, status, onRefresh }) {
           <input value={food} onChange={(e) => setFood(e.target.value)} placeholder="Add a suspect…" style={inputStyle} />
           <button onClick={() => { const n = food.trim(); if (n && !config.foodTags.includes(n)) upd({ foodTags: [...config.foodTags, n] }); setFood(""); }} style={btn(true)}>Add</button>
         </div>
+      </Card>
+
+      <Card title="Location for weather" hint="When you open the app it saves your rough location (about 1 km) and time zone for the day, so weather and day boundaries follow you when you travel. Stored only on your own server.">
+        <div style={{ fontSize: 13, color: INK, marginBottom: 8 }}>
+          Today: {here.lat != null ? <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}>{here.lat}, {here.lon}</span> : "no location saved yet"}{here.tz ? <span style={{ color: MUTE }}> · {here.tz}</span> : null}
+        </div>
+        <button onClick={() => { setLocationEnabled(!locOn); setLocOn(!locOn); }} aria-pressed={locOn} style={chipStyle(locOn, MOSS)}>{locOn ? "✓ Saving my location" : "Location off (time zone only)"}</button>
+        <div style={{ fontSize: 11.5, color: MUTE, marginTop: 8 }}>Days you don't open the app reuse your last saved place.</div>
       </Card>
 
       <Card title="Connection">

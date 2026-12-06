@@ -70,7 +70,7 @@ const NICE = {
   "glucose.avg": "average glucose", "glucose.sd": "glucose variability", "glucose.tir": "time in range", "glucose.spikes": "glucose spikes",
   "glucose.max": "peak glucose", "glucose.overnight_avg": "overnight glucose",
   "load.symptoms": "overall symptom load", "mood.mood": "mood", "mood.energy": "energy", "mood.stress": "stress",
-  "weather.pressure": "barometric pressure", "weather.temp_max": "high temperature", "weather.humidity": "humidity",
+  "weather.pressure": "barometric pressure", "weather.pressure_range": "pressure swing during the day", "weather.temp_max": "high temperature", "weather.humidity": "humidity",
   "nutrition.sugar": "sugar", "nutrition.protein": "protein", "nutrition.carbs": "carbs", "nutrition.fiber": "fiber", "nutrition.energy": "calories", "nutrition.caffeine": "caffeine", "nutrition.sodium": "sodium", "nutrition.fat": "fat", "nutrition.water": "water",
 };
 export function label(key) {

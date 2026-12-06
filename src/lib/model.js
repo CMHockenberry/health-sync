@@ -28,7 +28,7 @@ export function shiftDate(s, days) {
 }
 
 export function emptyDay(date) {
-  return { date, checkedIn: false, asked: {}, symptoms: {}, mood: {}, habits: {}, food: { tags: [] }, meds: {}, repro: {}, events: [], device: {}, glucose: {}, nutrition: {}, weather: {} };
+  return { date, checkedIn: false, asked: {}, symptoms: {}, mood: {}, habits: {}, food: { tags: [] }, meds: {}, repro: {}, events: [], device: {}, glucose: {}, nutrition: {}, weather: {}, place: {} };
 }
 
 const num = (v) => typeof v === "number" && Number.isFinite(v);

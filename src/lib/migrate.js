@@ -54,7 +54,8 @@ export function migrateEntries(entries) {
       case "metric": {
         const src = String(e.notes || "").replace("source: ", ""); const v = Number(e.value); if (!Number.isFinite(v)) break;
         if (src === "ultrahuman" && DEVICE_MAP[e.name]) { const [k, mul] = DEVICE_MAP[e.name]; d.device[k] = Math.round(v * mul * 100) / 100; report.used++; }
-        else if (src === "ultrahuman" && GLUCOSE_MAP[e.name]) { d.glucose[GLUCOSE_MAP[e.name]] = v; report.used++; }
+        else if (src === "ultrahuman" && e.name === "glucose_avg") { d.glucose.avg = v; d.__rawAvg = true; report.used++; } // average of the raw readings wins
+        else if (src === "ultrahuman" && GLUCOSE_MAP[e.name]) { if (!(GLUCOSE_MAP[e.name] === "avg" && d.__rawAvg)) d.glucose[GLUCOSE_MAP[e.name]] = v; report.used++; }
         else if (src === "libre" && LIBRE_MAP[e.name]) { d.glucose[LIBRE_MAP[e.name]] = v; report.used++; }
         else if (src === "open-meteo" && WEATHER_MAP[e.name]) { d.weather[WEATHER_MAP[e.name]] = v; report.used++; }
         else if (src === "apple_health" && nutritionKey(e.name)) { nutritionRows.push({ date: e.date, metric: e.name, value: v }); report.used++; }
@@ -66,6 +67,7 @@ export function migrateEntries(entries) {
   }
   const sums = sumNutrition(nutritionRows);
   for (const [date, n] of Object.entries(sums)) get(date).nutrition = n;
+  for (const d of days.values()) delete d.__rawAvg;
   report.days = days.size;
   return { days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)), report };
 }
